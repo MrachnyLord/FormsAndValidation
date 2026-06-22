@@ -1,0 +1,80 @@
+﻿@model UserModel
+
+<h2>Реєстрація на консультацію</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<form asp-action="Register" method="post">
+    <div class="form-group mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label asp-for="SelectedProduct" class="form-label"></label>
+        <select asp-for="SelectedProduct" id="productSelect" class="form-control">
+            <option value="">-- Оберіть продукт --</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="C#">C#</option>
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="Основи">Основи</option>
+        </select>
+        <span asp-validation-for="SelectedProduct" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-4">
+        <label asp-for="ConsultationDate" class="form-label"></label>
+        <input asp-for="ConsultationDate" type="date" id="datePicker" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="ConsultationDate" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Записатись</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $.validator.addMethod("no_basics_on_monday", function (value, element) {
+            const product = $("#productSelect").val();
+            if (product === "Основи" && value) {
+                const parts = value.split('-');
+                const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+                if (selectedDate.getDay() === 1) { 
+                    return false;
+                }
+            }
+            return true;
+        }, "Консультації щодо продукту «Основи» не проводяться по понеділках.");
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const datePicker = document.getElementById("datePicker");
+            const productSelect = document.getElementById("productSelect");
+
+            $(datePicker).rules("add", { no_basics_on_monday: true });
+
+            productSelect.addEventListener("change", function() {
+                if (datePicker.value) {
+                    $(datePicker).valid();
+                }
+            });
+        });
+    </script>
+}
